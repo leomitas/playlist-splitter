@@ -14,7 +14,7 @@ export type CreateWarnings = {
   uncertain: { groupId: string; name: string }[];
 };
 
-export function createWarnings(groups: Group[], tracks: Map<string, ClassifiedTrack>): CreateWarnings {
+export function createWarnings(groups: Group[], tracks: ReadonlyMap<string, Pick<ClassifiedTrack, "lowConfidence">>): CreateWarnings {
   const checked = groups.filter((g) => g.include && g.trackKeys.length > 0);
   return {
     lowConfidence: checked

@@ -23,7 +23,7 @@ export function playlistName(group: Pick<Group, "id" | "name">, label: (familyId
 
 export function planPlaylists(
   groups: Group[],
-  tracks: Map<string, ClassifiedTrack>,
+  tracks: ReadonlyMap<string, Pick<ClassifiedTrack, "uri">>,
   label?: (familyId: string) => string,
 ): PlannedPlaylist[] {
   return groups

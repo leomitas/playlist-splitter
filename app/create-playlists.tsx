@@ -20,6 +20,8 @@ import { loadCreatedUris, loadMe, loadPlaylists, rememberCreated, type CreatedPl
 
 type Mode = "update" | "create";
 
+export type CreatePhase = "idle" | "checking" | "confirm" | "running" | "done";
+
 // What the review shows per genre: update an existing playlist (named `name`) or create `name`
 export type CardTarget = { update: boolean; name: string };
 
@@ -133,17 +135,27 @@ export const CreatePlaylists = memo(function CreatePlaylists({
   disabledReason,
   targets = null,
   onDone,
+  variant = "genres",
+  hidden = false,
+  onPhase,
 }: {
   groups: Group[];
-  tracks: Map<string, ClassifiedTrack>;
+  tracks: ReadonlyMap<string, Pick<ClassifiedTrack, "uri" | "lowConfidence">>;
   disabledReason?: string;
   // which genres already have a playlist (null while unknown: everything counts as new)
   targets?: Record<string, CardTarget> | null;
   onDone: () => void;
+  // "artists": one new playlist from the chosen artists; no lookup of existing playlists, no
+  // genre targets and no genre warnings
+  variant?: "genres" | "artists";
+  // another view is on screen: no footer (state and a running creation are kept)
+  hidden?: boolean;
+  onPhase?: (phase: CreatePhase) => void;
 }) {
+  const artists = variant === "artists";
   const i18n = useI18n();
   const { t, n, rich, genre, list } = i18n;
-  const [phase, setPhase] = useState<"idle" | "checking" | "confirm" | "running" | "done">("idle");
+  const [phase, setPhase] = useState<CreatePhase>("idle");
   const [plan, setPlan] = useState<PlannedPlaylist[]>([]);
   const [existing, setExisting] = useState<Record<string, ExistingMatch | null>>({});
   const [checkError, setCheckError] = useState<ApiError | null>(null);
@@ -191,6 +203,8 @@ export const CreatePlaylists = memo(function CreatePlaylists({
 
   const publish = () => setCalls(readClock(stats.current));
 
+  useEffect(() => onPhase?.(phase), [phase, onPhase]);
+
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
@@ -212,6 +226,19 @@ export const CreatePlaylists = memo(function CreatePlaylists({
   async function openConfirm() {
     const planned = planPlaylists(groups, tracks, genre);
     setPlan(planned);
+    if (artists) {
+      // always a new playlist: only the profile (cached) is needed, for the playlist-list patch
+      setWarnings({ lowConfidence: [], uncertain: [] });
+      setPhase("checking");
+      setSheetOpen(true);
+      const me = await loadMe();
+      if (me.ok) owner.current = me.data;
+      setCheckError(null);
+      setExisting({});
+      setModes(Object.fromEntries(planned.map((p) => [p.groupId, "create" as const])));
+      setPhase("confirm");
+      return;
+    }
     const w = createWarnings(groups, tracks);
     setWarnings({
       lowConfidence: w.lowConfidence.map((x) => ({ ...x, name: shownName(x.groupId, x.name) })),
@@ -290,7 +317,7 @@ export const CreatePlaylists = memo(function CreatePlaylists({
       playlistId = created.data.id;
       update(p.groupId, { url: created.data.url, playlistId });
       await remember(p.groupId, { id: playlistId, name: created.data.name, snapshotId: created.data.snapshot_id, uris: [] });
-      if (owner.current) await rememberGenreTarget(owner.current.id, p.groupId, playlistId);
+      if (owner.current && !artists) await rememberGenreTarget(owner.current.id, p.groupId, playlistId);
     }
     const already = from?.added ?? 0;
     const { added, error } = await addInBatches(p.groupId, playlistId, uris.slice(already), already, onCall);
@@ -411,16 +438,16 @@ export const CreatePlaylists = memo(function CreatePlaylists({
   const busy = phase === "running" || phase === "checking";
 
   // the page footer: the create button, or a compact progress line while the dialog is closed
-  const footer = (phase === "idle" || !sheetOpen) && (
+  const footer = !hidden && (phase === "idle" || !sheetOpen) && (
     <div ref={footerRef} className="fixed inset-x-0 bottom-0 z-30 border-t border-fio bg-grafite/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         {phase === "idle" ? (
           <>
             <p className="text-sm text-areia" aria-live="polite">
               {disabledReason
-                ? t("footer.analyzing")
+                ? t(artists ? "artists.footer.analyzing" : "footer.analyzing")
                 : outlineCount === 0
-                  ? t("footer.noneMarked")
+                  ? t(artists ? "artists.footer.none" : "footer.noneMarked")
                   : t("footer.review")}
             </p>
             <button
@@ -428,7 +455,8 @@ export const CreatePlaylists = memo(function CreatePlaylists({
               disabled={!!disabledReason || outlineCount === 0}
               onClick={openConfirm}
             >
-              {disabledReason ?? (outlineCount === 0 ? t("footer.noGenre") : planLabel(outline, true))}
+              {disabledReason ??
+                (outlineCount === 0 ? t(artists ? "artists.footer.noArtist" : "footer.noGenre") : planLabel(outline, true))}
             </button>
           </>
         ) : (
@@ -446,7 +474,7 @@ export const CreatePlaylists = memo(function CreatePlaylists({
     </div>
   );
 
-  if (phase === "idle") return footer;
+  if (phase === "idle") return footer || null;
 
   // follows the per-playlist choice (update or create a new one)
   const chosen = planSummary(plan, (id) => modes[id] === "update" && !!existing[id]);
@@ -727,8 +755,8 @@ export const CreatePlaylists = memo(function CreatePlaylists({
               <label className="flex cursor-pointer items-center gap-3 text-sm">
                 <input type="checkbox" className="check" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
                 <span>
-                  {t("create.makePublic")}
-                  <span className="block text-xs text-areia">{t("create.publicHint")}</span>
+                  {t(artists ? "artists.makePublic" : "create.makePublic")}
+                  <span className="block text-xs text-areia">{t(artists ? "artists.publicHint" : "create.publicHint")}</span>
                 </span>
               </label>
               <div className="flex w-full gap-2 sm:w-auto">
@@ -748,7 +776,7 @@ export const CreatePlaylists = memo(function CreatePlaylists({
           )}
           {phase === "done" && (
             <footer className="flex flex-none flex-wrap items-center justify-between gap-3 border-t border-fio px-5 py-4 sm:px-6">
-              <p className="text-xs text-areia">{t("create.reload")}</p>
+              <p className="text-xs text-areia">{t(artists ? "artists.again" : "create.reload")}</p>
               <button className={ghost} onClick={closeSheet}>
                 {t("common.close")}
               </button>
