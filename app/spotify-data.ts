@@ -7,6 +7,7 @@ import { cacheKeys, cached, collectPages, patchCached } from "@/lib/spotify-cach
 import { spotify, TEMPORARY_STATUS } from "@/lib/spotify-client";
 import { LIKED_ID, type ApiResult, type LikedSummary, type Me, type Playlist } from "@/lib/spotify";
 import { getLikedPage, getLikedSummaryAction, getMe, getMyPlaylistsPage, getTracksPage } from "./actions";
+import { getCachedTracks, saveCachedTracks } from "./track-cache";
 
 export const loadMe = (force = false) => cached(cacheKeys.me, () => spotify.call(() => getMe(), "/me"), force);
 
@@ -79,10 +80,7 @@ export function likedAsPlaylist(summary: LikedSummary, me: Me): Playlist {
   };
 }
 
-type CachedTracks = { snapshotId: string } & ReadResult;
-
-export const getCachedTracks = (id: string) => idbGet<CachedTracks>("cache", `tracks:${id}`);
-export const saveCachedTracks = (id: string, value: CachedTracks) => idbSet("cache", `tracks:${id}`, value);
+export { getCachedTracks, saveCachedTracks };
 // forces the next loadTracks to read everything again
 export async function forgetTracks(id: string) {
   await idbDelete("cache", `tracks:${id}`);
