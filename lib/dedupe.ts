@@ -3,7 +3,7 @@
 // ("Slowed", "Remix", "Ao Vivo" vs. studio) stay distinct.
 
 // case-, accent- and punctuation-insensitive; keeps every script
-const fold = (s: string) =>
+export const fold = (s: string) =>
   s
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
