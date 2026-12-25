@@ -191,7 +191,7 @@ describe("genre names in the preview", () => {
     act(() => localeStore.set("en"));
     expect(names()).toEqual(["Meu rock", "Funk (uncertain)", "Other"]);
     expect(screen.getByRole("checkbox", { name: "Create a playlist for Other" })).toBeTruthy();
-    expect(screen.getByText("Genres")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Genres" })).toBeTruthy();
 
     // what's saved keeps the family ids as names for unedited groups
     await new Promise((r) => setTimeout(r, 600));

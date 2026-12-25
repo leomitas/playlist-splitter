@@ -31,6 +31,7 @@ import {
   type PreviewState,
 } from "@/lib/preview-state";
 import type { Playlist } from "@/lib/spotify";
+import { ArtistPlaylist, type AnalyzedSource } from "./artist-playlist";
 import { CreatePlaylists, type CardTarget } from "./create-playlists";
 import { shownOn, useDragSelect } from "./use-drag-select";
 import { genreColor } from "./genre-colors";
@@ -43,6 +44,7 @@ const noopSubscribe = () => () => {};
 const PAGE = 100;
 const SAVE_DELAY_MS = 500;
 const NO_FAMILIES: string[] = [];
+const NO_SOURCES: AnalyzedSource[] = [];
 type CardSelect = Pick<ReturnType<typeof useDragSelect>, "onPointerDown" | "onTap" | "onKeyToggle">;
 const toolLink =
   "text-areia underline-offset-4 transition-colors hover:text-papel hover:underline disabled:opacity-40 disabled:hover:no-underline";
@@ -99,7 +101,11 @@ type PreviewProps = {
   // the user's id and the session's playlist list (patched after writes): which genres already
   // have a playlist. Missing while they load; the cards then show no badge.
   account?: { myId: string; playlists: Playlist[] };
+  // playlists (and liked songs) the analysis finished: the sources of "Playlist por artistas"
+  analyzed?: AnalyzedSource[];
 };
+
+type View = "genres" | "artists";
 
 // Memoized: changes elsewhere on the page (playlist selection, analysis progress) skip it
 export const Preview = memo(function Preview(props: PreviewProps) {
@@ -119,8 +125,19 @@ function PreviewEditor({
   onSpotifyChanged,
   reorderToken,
   account,
+  analyzed = NO_SOURCES,
 }: PreviewProps) {
   const { t, rich, genre, groupName, locale } = useI18n();
+  const [view, setView] = useState<View>("genres");
+  // the artist view mounts on first use and then stays (a creation in progress keeps going)
+  const [artistsOpened, setArtistsOpened] = useState(false);
+  const viewOptions = useMemo(
+    () => [
+      { value: "genres" as const, label: t("view.genres") },
+      { value: "artists" as const, label: t("view.artists") },
+    ],
+    [t],
+  );
   const fresh = useMemo(() => initialState(tracks), [tracks]);
   const [state, dispatch] = useReducer(reducer, null, () => loadSaved(storageKey, tracks) ?? fresh);
   const byKey = useMemo(() => new Map(tracks.map((t) => [t.key, t])), [tracks]);
@@ -289,6 +306,28 @@ function PreviewEditor({
 
   return (
     <div className="flex flex-col gap-8">
+      <Segmented
+        label={t("view.label")}
+        className="self-start"
+        options={viewOptions}
+        value={view}
+        onChange={(v) => {
+          setView(v);
+          if (v === "artists") setArtistsOpened(true);
+        }}
+      />
+      {artistsOpened && (
+        <ArtistPlaylist
+          tracks={tracks}
+          analyzed={analyzed}
+          account={account}
+          disabledReason={createDisabledReason}
+          hidden={view !== "artists"}
+          onSpotifyChanged={onSpotifyChanged}
+        />
+      )}
+      {view === "genres" && (
+      <>
       <section aria-label={t("preview.composition")} className="flex flex-col gap-5">
         <Spectrum bands={spectrum.bands} total={spectrum.total} include={includeNow} onApply={applyInclude} />
         <dl className="grid grid-cols-2 gap-x-8 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-12">
@@ -473,6 +512,8 @@ function PreviewEditor({
           )}
         </div>
       </section>
+      </>
+      )}
 
       <CreatePlaylists
         groups={deferredGroups}
@@ -480,6 +521,7 @@ function PreviewEditor({
         disabledReason={createDisabledReason}
         targets={targets}
         onDone={onSpotifyChanged}
+        hidden={view !== "genres"}
       />
     </div>
   );

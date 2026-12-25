@@ -107,6 +107,11 @@ export function SpotifyApp({ logout }: { logout: React.ReactNode }) {
     () => new Map(run?.items.map((i) => [i.id, { status: i.status, snapshotId: i.snapshotId }])),
     [run?.items],
   );
+  // what "Playlist por artistas" reads from the cache: playlists the analysis finished
+  const analyzed = useMemo(
+    () => (run?.items ?? []).filter((i) => i.status === "concluída").map((i) => ({ id: i.id, snapshotId: i.snapshotId })),
+    [run?.items],
+  );
   // drop selections that disappeared after "Atualizar lista"
   const chosen = useMemo(() => readable.filter((p) => selected.has(p.id)), [readable, selected]);
 
@@ -284,6 +289,7 @@ export function SpotifyApp({ logout }: { logout: React.ReactNode }) {
               onSpotifyChanged={onSpotifyChanged}
               reorderToken={reorderToken}
               account={account}
+              analyzed={analyzed}
             />
           ) : active ? (
             <SpectrumSkeleton text={t("app.readingFirst")} />
