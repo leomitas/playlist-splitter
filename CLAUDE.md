@@ -42,7 +42,9 @@ app/spotify-app.tsx          tela principal: playlists, análise, prévia, faixa
 app/analysis-queue.ts        análise em segundo plano, "Sincronizar curtidas", reanálise completa
 app/spotify-data.ts          leitores com cache (lista da sessão, faixas por snapshot, playlists criadas)
 app/genre-targets.ts         gênero -> id da playlist por conta (IndexedDB "state", sobrevive ao "Limpar cache")
-app/preview.tsx              grupos, revisão rápida (busca, filtros, lote), export JSON
+app/preview.tsx              grupos, revisão rápida (busca, filtros, lote), export JSON; controle Gêneros | Artistas
+app/artist-playlist.tsx      playlist por artistas: busca, seleção, nome sugerido; cria pela CreatePlaylists (variant "artists")
+app/track-cache.ts           faixas por playlist no IndexedDB (sem server actions; lido pela tela de artistas)
 app/create-playlists.tsx     confirmação e criação/atualização de playlists
 app/setup/                   guia /setup (texto em guide.tsx) e "Testar configuração" (server action, só fora de produção)
 app/boot-script.ts           script inline do <head>: tema e idioma antes da primeira pintura
@@ -57,6 +59,7 @@ lib/musicbrainz.ts           busca e regra de casamento (score >= 90, nome/alias
 lib/country.ts               aplica o país às faixas com a tag genérica "funk"
 lib/existing-playlists.ts    grupo -> playlist já criada pelo app (id salvo; senão nome em qualquer idioma), sem ler o Spotify
 lib/dedupe.ts                duplicatas por ID e por artista + título idênticos
+lib/artist-playlist.ts       índice de artistas (contagem, origem curtidas/playlists, sem as do app) e faixas dos escolhidos
 lib/preview-state.ts         reducer da prévia (movimentos manuais, sync com o consenso)
 lib/request-queue.ts         fila, retries e bloqueio por cota (lib/quota-block.ts)
 lib/known-errors.ts          mapa de erros comuns (usado no /setup e nas mensagens)
