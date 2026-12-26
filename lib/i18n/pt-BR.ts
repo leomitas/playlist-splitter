@@ -124,6 +124,10 @@ export const pt = {
   "knownError.localhost.symptom": "O login volta para a tela inicial sem entrar, ou dá erro de redirect.",
   "knownError.localhost.fix":
     "Abra sempre http://127.0.0.1:3000. O Spotify não aceita localhost como redirect URI e o cookie de sessão fica preso ao endereço usado.",
+  "knownError.lastfm-pro.title": "Last.fm: Pro Required (erro 33)",
+  "knownError.lastfm-pro.symptom": "O Last.fm responde com o erro 33 (\"Pro Required\") ao criar a chave ou ao buscar tags.",
+  "knownError.lastfm-pro.fix":
+    "A chave ou a conta não tem acesso à API sem assinatura Pro. Use uma chave criada antes (last.fm/api/accounts lista as suas) ou confira as condições no site do Last.fm. Veja o passo 4 do /setup.",
   "knownError.restart.title": "Servidor não reiniciado",
   "knownError.restart.symptom":
     "Você preencheu o .env.local mas o app continua dizendo que falta variável, ou o login dá \"Configuration\".",
@@ -389,6 +393,8 @@ export const pt = {
     "Apps em Development Mode só funcionam se a conta <b>dona do app</b> (a que cria o app no passo 2) tiver Spotify Premium ativo. Quem só usa o app pode ter conta grátis, mas precisa estar cadastrado (passo 3).",
   "setup.dashboard.title": "Criar o app no Spotify Dashboard",
   "setup.dashboard.open": "Abra o <link>Spotify Developer Dashboard</link>, entre com a conta Premium e clique em <b>Create app</b>. Preencha:",
+  "setup.dashboard.existing":
+    "Já criou? <link>Veja o seu Client ID e Secret</link>: abra o app > Settings; o Secret aparece em <b>View client secret</b> e pode ser visto de novo.",
   "setup.dashboard.appName": "App name",
   "setup.dashboard.appDescription": "App description",
   "setup.dashboard.appDescriptionValue": "Separa minhas playlists por gênero. Uso pessoal, rodando no meu computador.",
@@ -400,6 +406,10 @@ export const pt = {
     "No Dashboard, abra seu app > <b>User Management</b> e adicione o nome e o e-mail da conta Spotify que vai usar o app (inclusive a sua). Sem isso, o login funciona mas toda chamada dá <b>403</b>. O limite em Development Mode é de <b>5 usuários</b>.",
   "setup.lastfm.title": "Chave do Last.fm",
   "setup.lastfm.open": "Os gêneros vêm das tags do Last.fm. Crie uma conta e abra <link>Create API account</link>:",
+  "setup.lastfm.existing": "Já criou? <link>Veja as suas chaves</link>: a página lista as chaves que você já criou.",
+  "setup.lastfm.proTitle": "Chaves novas podem exigir Last.fm Pro",
+  "setup.lastfm.proBody":
+    "O Last.fm passou a exigir uma assinatura Pro para criar chaves novas de API (a página de criação mostra o aviso). Chaves criadas antes de dezembro de 2026 podem continuar funcionando. As condições podem mudar: confira no site do Last.fm antes de assinar.",
   "setup.lastfm.appName": "Application name",
   "setup.lastfm.appDescription": "Application description",
   "setup.lastfm.appDescriptionValue": "Lê tags de artistas e faixas para classificar minhas playlists por gênero.",
@@ -473,6 +483,7 @@ export const pt = {
   "setup.hint.lastfm-key": "Chave inválida ou suspensa. Use a \"API key\" (não o \"Shared secret\").",
   "setup.hint.lastfm-limit": "Limite do Last.fm atingido. Tente em alguns minutos.",
   "setup.hint.lastfm-status": "O Last.fm respondeu {status}. Tente de novo mais tarde.",
+  "setup.hint.lastfm-pro": "O Last.fm respondeu \"Pro Required\" (erro 33): a chave exige assinatura Pro. Veja o passo 4.",
   "setup.hint.lastfm-network": "Sem conexão com o Last.fm. Verifique a internet.",
 
   // genre families whose display name changes per language (the id stays the key)

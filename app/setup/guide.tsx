@@ -100,6 +100,11 @@ export function SetupGuide({ present, devServer }: { present: Record<EnvName, bo
           <CopyField label={t("setup.dashboard.redirect")} value={REDIRECT_URI} />
         </div>
         <p>{rich("setup.dashboard.webApi")}</p>
+        <p className="text-xs text-areia">
+          {rich("setup.dashboard.existing", undefined, {
+            link: (c) => <ExternalLink href="https://developer.spotify.com/dashboard">{c}</ExternalLink>,
+          })}
+        </p>
         <LocalhostWarning />
         <VideoSlot video={VIDEOS.spotify} />
       </Step>
@@ -124,6 +129,15 @@ export function SetupGuide({ present, devServer }: { present: Record<EnvName, bo
           <CopyField label={t("setup.lastfm.appDescription")} value={t("setup.lastfm.appDescriptionValue")} />
         </div>
         <p className="text-areia">{rich("setup.lastfm.after", undefined, strong)}</p>
+        <p className="text-xs text-areia">
+          {rich("setup.lastfm.existing", undefined, {
+            link: (c) => <ExternalLink href="https://www.last.fm/api/accounts">{c}</ExternalLink>,
+          })}
+        </p>
+        <div role="note" className="rounded-lg border border-alerta/60 bg-alerta/10 p-3">
+          <p className="font-bold text-alerta">{t("setup.lastfm.proTitle")}</p>
+          <p className="text-areia">{t("setup.lastfm.proBody")}</p>
+        </div>
         <VideoSlot video={VIDEOS.lastfm} />
       </Step>
 

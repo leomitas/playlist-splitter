@@ -57,6 +57,8 @@ npm run dev
 
 Open **http://127.0.0.1:3000/setup** (always `127.0.0.1`, never `localhost`) and follow the six steps: confirm Spotify Premium, create the Spotify app, register your e-mail, get a Last.fm key, fill `.env.local`, restart. Then `npm run doctor` checks the configuration without printing any value.
 
+> **Last.fm key:** Last.fm now requires a Pro subscription to create new API keys (the creation page shows the notice). Keys created before December 2026 may keep working, and [last.fm/api/accounts](https://www.last.fm/api/accounts) lists the ones you already have. Check the current terms on the Last.fm website.
+
 For a smoother experience (no dev badge, faster pages) you can run a production build instead of `npm run dev`: `npm run build && npm start`. Stop the server before building again.
 
 ## Project status and testing
@@ -100,6 +102,7 @@ Tags are crowd-sourced, so some tracks will land in the wrong family or in **Oth
 | 429 / `QUOTA_EXCEEDED` | Wait: the app shows until when it's blocked. Retrying only extends the block. Prefer **Sync liked songs** over a full reanalysis. |
 | 403 mentioning Premium | The app owner's Premium has expired. |
 | Login loops back to the start | You opened `localhost`; use `http://127.0.0.1:3000`. |
+| Last.fm answers error 33, "Pro Required" | The key requires a Last.fm Pro subscription. Use a key created earlier (see [last.fm/api/accounts](https://www.last.fm/api/accounts)) or check the terms on the Last.fm website. |
 | Still "missing variable" after editing `.env.local` | Restart the server. On Windows, check that no old process holds port 3000 (`netstat -ano \| findstr :3000`). |
 | Page without styles or errors on `_next/static` | You ran `npm run build` while the server was running. Stop it and start again. |
 

@@ -57,6 +57,8 @@ npm run dev
 
 Abra **http://127.0.0.1:3000/setup** (sempre `127.0.0.1`, nunca `localhost`) e siga os seis passos: confirmar o Spotify Premium, criar o app no Spotify, cadastrar seu e-mail, pegar a chave do Last.fm, preencher o `.env.local` e reiniciar. Depois, `npm run doctor` confere a configuração sem mostrar nenhum valor.
 
+> **Chave do Last.fm:** o Last.fm passou a exigir uma assinatura Pro para criar chaves novas de API (a página de criação mostra o aviso). Chaves criadas antes de dezembro de 2026 podem continuar funcionando, e [last.fm/api/accounts](https://www.last.fm/api/accounts) lista as que você já tem. Confira as condições atuais no site do Last.fm.
+
 Para uma experiência mais fluida (sem o selo do modo dev, páginas mais rápidas), dá para rodar a versão de produção no lugar do `npm run dev`: `npm run build && npm start`. Pare o servidor antes de fazer o build de novo.
 
 ## Estado do projeto e testes
@@ -100,6 +102,7 @@ As tags são feitas pela comunidade, então algumas faixas vão cair na família
 | 429 / `QUOTA_EXCEEDED` | Espere: o app mostra até quando está bloqueado. Tentar de novo só prolonga o bloqueio. Prefira **Sincronizar curtidas** a uma reanálise completa. |
 | 403 citando Premium | O Premium do dono do app venceu. |
 | O login volta para a tela inicial | Você abriu por `localhost`; use `http://127.0.0.1:3000`. |
+| Last.fm responde erro 33, "Pro Required" | A chave exige assinatura Last.fm Pro. Use uma chave criada antes (veja em [last.fm/api/accounts](https://www.last.fm/api/accounts)) ou confira as condições no site do Last.fm. |
 | Continua "faltando variável" depois de editar o `.env.local` | Reinicie o servidor. No Windows, confira se nenhum processo antigo ficou na porta 3000 (`netstat -ano \| findstr :3000`). |
 | Página sem estilo ou erros em `_next/static` | Você rodou `npm run build` com o servidor ligado. Pare o servidor e inicie de novo. |
 

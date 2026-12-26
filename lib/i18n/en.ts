@@ -122,6 +122,10 @@ export const en: Dict = {
   "knownError.localhost.symptom": "Logging in goes back to the start screen without signing in, or gives a redirect error.",
   "knownError.localhost.fix":
     "Always open http://127.0.0.1:3000. Spotify doesn't accept localhost as a redirect URI and the session cookie is tied to the address used.",
+  "knownError.lastfm-pro.title": "Last.fm: Pro Required (error 33)",
+  "knownError.lastfm-pro.symptom": "Last.fm answers with error 33 (\"Pro Required\") when you create the key or look up tags.",
+  "knownError.lastfm-pro.fix":
+    "The key or account has no API access without a Pro subscription. Use a key created earlier (last.fm/api/accounts lists yours) or check the terms on the Last.fm website. See step 4 of /setup.",
   "knownError.restart.title": "Server not restarted",
   "knownError.restart.symptom":
     "You filled in .env.local but the app still says a variable is missing, or login fails with \"Configuration\".",
@@ -387,6 +391,8 @@ export const en: Dict = {
     "Development Mode apps only work if the <b>app owner's</b> account (the one that creates the app in step 2) has an active Spotify Premium. People who only use the app can have free accounts, but must be registered (step 3).",
   "setup.dashboard.title": "Create the app in the Spotify Dashboard",
   "setup.dashboard.open": "Open the <link>Spotify Developer Dashboard</link>, log in with the Premium account and click <b>Create app</b>. Fill in:",
+  "setup.dashboard.existing":
+    "Already created it? <link>See your Client ID and Secret</link>: open the app > Settings; the Secret is under <b>View client secret</b> and can be viewed again.",
   "setup.dashboard.appName": "App name",
   "setup.dashboard.appDescription": "App description",
   "setup.dashboard.appDescriptionValue": "Splits my playlists by genre. Personal use, running on my computer.",
@@ -398,6 +404,10 @@ export const en: Dict = {
     "In the Dashboard, open your app > <b>User Management</b> and add the name and email of the Spotify account that will use the app (yours included). Without it, login works but every call returns <b>403</b>. The Development Mode limit is <b>5 users</b>.",
   "setup.lastfm.title": "Last.fm key",
   "setup.lastfm.open": "Genres come from Last.fm tags. Create an account and open <link>Create API account</link>:",
+  "setup.lastfm.existing": "Already created one? <link>See your keys</link>: the page lists the keys you have already created.",
+  "setup.lastfm.proTitle": "New keys may require Last.fm Pro",
+  "setup.lastfm.proBody":
+    "Last.fm now requires a Pro subscription to create new API keys (the creation page shows the notice). Keys created before December 2026 may keep working. Terms may change: check the Last.fm website before subscribing.",
   "setup.lastfm.appName": "Application name",
   "setup.lastfm.appDescription": "Application description",
   "setup.lastfm.appDescriptionValue": "Reads artist and track tags to sort my playlists by genre.",
@@ -469,6 +479,7 @@ export const en: Dict = {
   "setup.hint.lastfm-key": "Invalid or suspended key. Use the \"API key\" (not the \"Shared secret\").",
   "setup.hint.lastfm-limit": "Last.fm limit reached. Try again in a few minutes.",
   "setup.hint.lastfm-status": "Last.fm answered {status}. Try again later.",
+  "setup.hint.lastfm-pro": "Last.fm answered \"Pro Required\" (error 33): the key requires a Pro subscription. See step 4.",
   "setup.hint.lastfm-network": "No connection to Last.fm. Check your internet.",
 
   // genre families whose display name changes per language (the id stays the key)

@@ -4,7 +4,7 @@
 import type { ApiError } from "@/lib/spotify";
 
 // Title, symptom and fix of each one live in the dictionaries (knownError.<id>.*)
-export const KNOWN_ERROR_IDS = ["redirect-uri", "user-not-registered", "quota", "premium", "localhost", "restart"] as const;
+export const KNOWN_ERROR_IDS = ["redirect-uri", "user-not-registered", "quota", "premium", "localhost", "restart", "lastfm-pro"] as const;
 export type KnownErrorId = (typeof KNOWN_ERROR_IDS)[number];
 export type KnownError = { id: KnownErrorId };
 
@@ -14,12 +14,18 @@ const byId = new Map(KNOWN_ERRORS.map((e) => [e.id, e]));
 export const knownError = (id: KnownErrorId) => byId.get(id)!;
 export const setupHref = (e: KnownError) => `/setup#erro-${e.id}`;
 
+// Last.fm error 33, "Pro Required": the key or account needs a Last.fm Pro subscription
+export const LASTFM_PRO_REQUIRED = 33;
+const LASTFM_PRO_RAW = /"error"\s*:\s*33\b|Pro Required/i;
+
 // Matching entry for an API error, if any
 export function matchApiError(e: Pick<ApiError, "status" | "raw" | "retryAfter" | "blockedUntil">): KnownError | null {
   const raw = e.raw ?? "";
   if (e.status === 429 && (e.blockedUntil || /QUOTA_EXCEEDED/i.test(raw) || (e.retryAfter ?? 0) > 120)) return knownError("quota");
   if (e.status === 403 && /premium/i.test(raw)) return knownError("premium");
   if (e.status === 403 && /not be registered|not registered|user management/i.test(raw)) return knownError("user-not-registered");
+  // Last.fm answers errors as {"error": <code>, "message": ...} with varying HTTP statuses
+  if (LASTFM_PRO_RAW.test(raw)) return knownError("lastfm-pro");
   return null;
 }
 

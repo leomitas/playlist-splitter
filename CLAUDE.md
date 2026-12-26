@@ -85,6 +85,11 @@ scripts/                     setup-env.mjs, doctor.mjs
 - Economia: uma listagem de `/me/playlists` por sessão (as escritas atualizam a lista em cache); faixas em IndexedDB por `snapshot_id`; playlists criadas pelo app em IndexedDB (`created:<id>`, com URIs e snapshot); "Sincronizar curtidas" lê páginas de 50 até achar uma URI conhecida.
 - **Nunca** faça chamadas reais de escrita ao Spotify em testes; use mocks (`tests/`).
 
+### Last.fm
+
+- O Last.fm passou a exigir assinatura Pro para criar chaves novas de API; chaves criadas antes de dez/2026 podem continuar funcionando. O `/setup` avisa sem citar preço nem regras (manda conferir no site).
+- Erro 33 ("Pro Required") vira o erro conhecido `lastfm-pro` (`matchApiError` olha o `raw`, porque o status HTTP varia) e a dica `lastfm-pro` no "Testar configuração".
+
 ### Classificação
 
 - Pipeline na tela (useMemo em `spotify-app.tsx`): país do artista → coerência → consenso. `baseFamily` guarda a família só das tags; a prévia reposiciona faixas cuja família mudou (país ou consenso), nunca as movidas à mão.
