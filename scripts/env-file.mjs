@@ -25,9 +25,17 @@ export const missing = (env) => REQUIRED.filter((k) => !env[k]?.trim());
 
 export const newSecret = () => randomBytes(32).toString("base64url");
 
-// Replaces (or appends) KEY=value, keeping every other line as it is
+// Replaces (or appends) KEY=value, keeping every other line as it is. Every assignment of KEY
+// is replaced (dotenv keeps the last one), with its `export` prefix and trailing " # comment";
+// commented-out lines (# KEY=...) are left alone. Appended lines follow the file's line ending.
+/** @param {string} text @param {string} key @param {string} value @returns {string} */
 export function setVar(text, key, value) {
-  const re = new RegExp(`^(\\s*${key}\\s*=).*$`, "m");
-  if (re.test(text)) return text.replace(re, `$1${value}`);
-  return `${text}${text.endsWith("\n") || text === "" ? "" : "\n"}${key}=${value}\n`;
+  const re = new RegExp(`^([ \\t]*(?:export[ \\t]+)?${key}[ \\t]*=)(?:"[^"\\r\\n]*"|'[^'\\r\\n]*'|[^\\r\\n]*?)((?:[ \\t]+#[^\\r\\n]*)?)[ \\t]*$`, "gm");
+  if (re.test(text)) {
+    re.lastIndex = 0;
+    // a function, so "$" in the value is never read as a replacement pattern
+    return text.replace(re, (_, head, comment) => `${head}${value}${comment}`);
+  }
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  return `${text}${text.endsWith("\n") || text === "" ? "" : eol}${key}=${value}${eol}`;
 }

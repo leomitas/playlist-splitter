@@ -44,7 +44,7 @@ app/spotify-data.ts          leitores com cache (lista da sessão, faixas por sn
 app/genre-targets.ts         gênero -> id da playlist por conta (IndexedDB "state", sobrevive ao "Limpar cache")
 app/preview.tsx              grupos, revisão rápida (busca, filtros, lote), export JSON
 app/create-playlists.tsx     confirmação e criação/atualização de playlists
-app/setup/                   guia /setup (texto em guide.tsx) e "Testar configuração" (server action, só fora de produção)
+app/setup/                   guia /setup (texto em guide.tsx), "Testar configuração" e "Salvar no .env.local" (server actions, só fora de produção)
 app/boot-script.ts           script inline do <head>: tema e idioma antes da primeira pintura
 app/theme.ts, app/locale.ts  stores do tema (claro/escuro/sistema) e do idioma (localStorage)
 app/i18n.tsx                 useI18n(): t, rich, números/listas via Intl, nomes de gênero traduzidos
@@ -59,8 +59,9 @@ lib/existing-playlists.ts    grupo -> playlist já criada pelo app (id salvo; se
 lib/dedupe.ts                duplicatas por ID e por artista + título idênticos
 lib/preview-state.ts         reducer da prévia (movimentos manuais, sync com o consenso)
 lib/request-queue.ts         fila, retries e bloqueio por cota (lib/quota-block.ts)
-lib/known-errors.ts          mapa de erros comuns (usado no /setup e nas mensagens)
-scripts/                     setup-env.mjs, doctor.mjs
+lib/known-errors.ts          mapa de erros comuns (usado no /setup e nas mensagens) e códigos do "Salvar no .env.local"
+lib/env-save.ts              "Salvar no .env.local": Origin/Host, formato, gravação atômica (caminho por parâmetro)
+scripts/                     setup-env.mjs, doctor.mjs, env-file.mjs (parseEnv/setVar, também usados por lib/env-save.ts)
 ```
 
 ## Decisões importantes
@@ -85,6 +86,16 @@ scripts/                     setup-env.mjs, doctor.mjs
 - Economia: uma listagem de `/me/playlists` por sessão (as escritas atualizam a lista em cache); faixas em IndexedDB por `snapshot_id`; playlists criadas pelo app em IndexedDB (`created:<id>`, com URIs e snapshot); "Sincronizar curtidas" lê páginas de 50 até achar uma URI conhecida.
 - **Nunca** faça chamadas reais de escrita ao Spotify em testes; use mocks (`tests/`).
 
+### /setup: gravar o .env.local pela página
+
+- Passo 5, só com `NODE_ENV !== "production"`: em produção o formulário nem é renderizado e a action recusa antes de ler os cabeçalhos. O passo manual continua nos dois casos.
+- A action (`saveEnvLocal` em `app/setup/actions.ts`) só aceita `Origin` exatamente `http://127.0.0.1:3000` (a constante `LOCAL_URL`, não o `AUTH_URL` do processo) e `Host` `127.0.0.1:3000`; `x-forwarded-host` e `sec-fetch-site`, quando vêm, precisam bater. Isso recusa localhost, rede local, outra porta e DNS rebinding.
+- Formato: os três valores são 32 hexadecimais; espaços e aspas coladas nas pontas são removidos. Erro é só código (`env-save-*`) + nome do campo, nunca o valor. Nada é logado além do código.
+- Gravação: cria a partir do `.env.example`, `setVar` troca só as variáveis do formulário + `AUTH_URL` (mantém `export`, comentário no fim da linha e CRLF), gera `AUTH_SECRET` só se vazio, temp + rename no mesmo diretório, 0600 fora do Windows.
+- Depois de gravar roda o mesmo `runConfigTest` sobre os valores **do arquivo** (o processo pode ainda ter os antigos) e sempre mostra as instruções de reiniciar.
+- **Recarregamento do env (não testado com o servidor):** o `next dev` observa o `.env.local` e recarrega o `process.env` quando ele muda (`setup-dev-bundler.js`, "Reload env"), então quem lê por requisição (`proxy.ts`, `lib/env-check.ts`, `lib/lastfm.ts`) deve ver os valores novos. Mas o Auth.js lê ID, Secret e `AUTH_SECRET` no carregamento do módulo (`NextAuth(authConfig)` e `setEnvDefaults` em `route.ts`), e o provider guarda o `clientId` com `??=`. Por isso o login pode ficar com os valores antigos até reiniciar, e a UI sempre pede o reinício.
+- Testes (`tests/env-save*.test.*`): diretório temporário e `fetch` mockado; nunca o `.env.local` real.
+
 ### Last.fm
 
 - O Last.fm passou a exigir assinatura Pro para criar chaves novas de API; chaves criadas antes de dez/2026 podem continuar funcionando. O `/setup` avisa sem citar preço nem regras (manda conferir no site).
@@ -106,7 +117,7 @@ scripts/                     setup-env.mjs, doctor.mjs
 - **Pronto:** login; análise de playlists e curtidas em segundo plano com cache; classificação por gênero (Last.fm + consenso por artista); prévia com revisão rápida e export JSON; criação/atualização de playlists com progresso; bloqueio por cota; sincronização incremental das curtidas; `/setup`, `setup:env`, `doctor`; estrutura open source (README en/pt-BR, CONTRIBUTING, CoC, SECURITY, templates, CI, Dependabot).
 - **Falta / próximos:** colocar o GIF no README (`docs/media/demo.gif`; o vídeo do README já tem link) e os vídeos do `/setup` (placeholders em `app/setup/videos.ts`); reformatar o código com Prettier num commit único e ligar `format:check` no CI; detectar descurtidas sem reanálise completa; importar o arquivo de dados do Spotify (ver `docs/good-first-issues.md`).
 - **Testado à mão com a API real:** criação e atualização de playlists; sincronização de curtidas.
-- **Sem teste com a API real:** bloqueio por 429 real, "Testar configuração" contra Spotify/Last.fm, consultas reais ao MusicBrainz, latência de clique no navegador.
+- **Sem teste com a API real:** bloqueio por 429 real, "Testar configuração" contra Spotify/Last.fm, consultas reais ao MusicBrainz, latência de clique no navegador, "Salvar no .env.local" com o servidor rodando (recarregamento do env, cabeçalhos reais da server action, rename no Windows com o arquivo aberto).
 
 ### Tema e idioma
 

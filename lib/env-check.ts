@@ -14,6 +14,10 @@ export const REQUIRED_ENV = [
 
 export type EnvName = (typeof REQUIRED_ENV)[number];
 
+// What "Save to .env.local" on /setup asks for; AUTH_URL is fixed and AUTH_SECRET generated
+export const ENV_FORM_FIELDS = ["AUTH_SPOTIFY_ID", "AUTH_SPOTIFY_SECRET", "LASTFM_API_KEY"] as const satisfies readonly EnvName[];
+export type EnvFormField = (typeof ENV_FORM_FIELDS)[number];
+
 type Env = Record<string, string | undefined>;
 
 export function missingEnv(env: Env = process.env): EnvName[] {

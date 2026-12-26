@@ -55,7 +55,7 @@ npm run setup:env   # cria o .env.local (nunca sobrescreve) e gera o AUTH_SECRET
 npm run dev
 ```
 
-Abra **http://127.0.0.1:3000/setup** (sempre `127.0.0.1`, nunca `localhost`) e siga os seis passos: confirmar o Spotify Premium, criar o app no Spotify, cadastrar seu e-mail, pegar a chave do Last.fm, preencher o `.env.local` e reiniciar. Depois, `npm run doctor` confere a configuração sem mostrar nenhum valor.
+Abra **http://127.0.0.1:3000/setup** (sempre `127.0.0.1`, nunca `localhost`) e siga os seis passos: confirmar o Spotify Premium, criar o app no Spotify, cadastrar seu e-mail, pegar a chave do Last.fm, preencher o `.env.local` e reiniciar. No servidor de desenvolvimento, o passo 5 pode gravar o `.env.local` para você: cole os três valores e clique em **Salvar no .env.local** (só aceita pedidos de `http://127.0.0.1:3000`, mantém as suas outras linhas, e ainda é preciso reiniciar o servidor depois). Depois, `npm run doctor` confere a configuração sem mostrar nenhum valor.
 
 > **Chave do Last.fm:** o Last.fm passou a exigir uma assinatura Pro para criar chaves novas de API (a página de criação mostra o aviso). Chaves criadas antes de dezembro de 2026 podem continuar funcionando, e [last.fm/api/accounts](https://www.last.fm/api/accounts) lista as que você já tem. Confira as condições atuais no site do Last.fm.
 
@@ -91,6 +91,7 @@ As tags são feitas pela comunidade, então algumas faixas vão cair na família
 - **Sem banco de dados e sem contas.** A sessão fica num cookie criptografado; o que o app lê do Spotify fica em cache no seu navegador (IndexedDB) e não sai de lá. **Limpar cache** apaga tudo.
 - Nomes de faixas e artistas são enviados ao **Last.fm** (e nomes de artistas ao **MusicBrainz**, só para a tag genérica "funk") para buscar tags e países, pelas rotas do próprio app na sua máquina.
 - O Client Secret do Spotify, a chave do Last.fm e o `AUTH_SECRET` ficam no `.env.local`, que nunca é commitado. Nunca cole esses valores em issues ou capturas de tela.
+- O **Salvar no .env.local** do `/setup` só existe com `npm run dev` (nunca num build de produção) e só responde a pedidos com `Origin` e `Host` exatamente `http://127.0.0.1:3000`. Os valores vão da página para o servidor na sua máquina, são gravados no `.env.local` (permissão 0600 onde o sistema permite) e nunca voltam na resposta, não são registrados nem ficam no navegador.
 - O app pede ao Spotify só as permissões de que precisa: ler suas playlists e curtidas, criar ou editar playlists e ler o e-mail da sua conta (`user-read-email`).
 
 ## Solução de problemas
@@ -103,7 +104,8 @@ As tags são feitas pela comunidade, então algumas faixas vão cair na família
 | 403 citando Premium | O Premium do dono do app venceu. |
 | O login volta para a tela inicial | Você abriu por `localhost`; use `http://127.0.0.1:3000`. |
 | Last.fm responde erro 33, "Pro Required" | A chave exige assinatura Last.fm Pro. Use uma chave criada antes (veja em [last.fm/api/accounts](https://www.last.fm/api/accounts)) ou confira as condições no site do Last.fm. |
-| Continua "faltando variável" depois de editar o `.env.local` | Reinicie o servidor. No Windows, confira se nenhum processo antigo ficou na porta 3000 (`netstat -ano \| findstr :3000`). |
+| **Salvar no .env.local** diz que o pedido foi recusado | Abra a página exatamente por `http://127.0.0.1:3000/setup` (não por `localhost` nem por endereço de rede). No build de produção (`npm start`) o botão não existe: edite o arquivo à mão. |
+| Continua "faltando variável" depois de editar ou salvar o `.env.local` | Reinicie o servidor. No Windows, confira se nenhum processo antigo ficou na porta 3000 (`netstat -ano \| findstr :3000`). |
 | Página sem estilo ou erros em `_next/static` | Você rodou `npm run build` com o servidor ligado. Pare o servidor e inicie de novo. |
 
 A lista completa está em `/setup` (seção "Erros comuns"), e as mensagens de erro do app apontam para ela.

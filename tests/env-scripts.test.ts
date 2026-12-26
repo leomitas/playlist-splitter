@@ -27,6 +27,14 @@ describe("env-file helpers (setup:env, doctor)", () => {
     expect(out.startsWith("# comment\n")).toBe(true);
   });
 
+  it("replaces every assignment, keeps export and trailing comments, never reads $ as a pattern", () => {
+    const text = 'export A="old" # note\n# A=commented\nA=again\nAB=other\n';
+    expect(setVar(text, "A", "x$1$&y")).toBe("export A=x$1$&y # note\n# A=commented\nA=x$1$&y\nAB=other\n");
+    // a blank line before the key stays where it is
+    expect(setVar("X=1\n\nA=\n", "A", "2")).toBe("X=1\n\nA=2\n");
+    expect(setVar("A=1\r\n", "B", "2")).toBe("A=1\r\nB=2\r\n");
+  });
+
   it("appends a variable that isn't there", () => {
     expect(setVar("A=1", "B", "2")).toBe("A=1\nB=2\n");
   });

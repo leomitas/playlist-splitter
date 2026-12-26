@@ -103,6 +103,11 @@ export const pt = {
   "apiError.config-missing": "Configuração incompleta: falta {missing}. Veja /setup.",
   "apiError.spotify-blocked": "Spotify bloqueou o app até {time}. Nenhuma chamada é feita até lá.",
   "apiError.liked-not-cached": "Faixas curtidas não estão no cache deste navegador. Use a reanálise completa.",
+  "envSaveError.env-save-unavailable": "Gravar pela página só funciona no servidor de desenvolvimento (npm run dev). Monte o .env.local à mão.",
+  "envSaveError.env-save-origin": "Pedido recusado: abra esta página exatamente por {url} (não por localhost nem por outro endereço) e tente de novo.",
+  "envSaveError.env-save-format": "{field} não parece válido: são 32 caracteres hexadecimais (0-9 e a-f). Copie de novo, sem espaços.",
+  "envSaveError.env-save-write":
+    "Não foi possível gravar o .env.local. Confira se a pasta do projeto permite escrita e se o arquivo não está aberto em outro programa.",
   "knownError.redirect-uri.title": "Invalid redirect URI",
   "knownError.redirect-uri.symptom": "A página do Spotify mostra \"INVALID_CLIENT: Invalid redirect URI\" ao entrar.",
   "knownError.redirect-uri.fix":
@@ -418,6 +423,20 @@ export const pt = {
   "setup.env.title": "Montar o .env.local",
   "setup.env.intro":
     "Na pasta do projeto, rode <code>npm run setup:env</code> (copia o .env.example para .env.local sem sobrescrever e já gera o AUTH_SECRET) ou crie o arquivo com o modelo abaixo. Depois preencha:",
+  "setup.save.title": "Preencher pela página",
+  "setup.save.intro":
+    "Cole os três valores e o app grava o <code>.env.local</code> na pasta do projeto. Só funciona no servidor de desenvolvimento e só para pedidos feitos por <code>{url}</code>. O AUTH_URL fica fixo nesse endereço e o AUTH_SECRET é gerado se estiver vazio (um já existente é mantido).",
+  "setup.save.submit": "Salvar no .env.local",
+  "setup.save.saving": "Salvando…",
+  "setup.save.private": "Os valores vão só para o servidor na sua máquina: não voltam na resposta, não são registrados e somem desta página depois de salvar.",
+  "setup.save.manual": "Ou monte o arquivo à mão:",
+  "setup.save.created": "✓ .env.local criado a partir do .env.example.",
+  "setup.save.updated": "✓ .env.local atualizado. As outras linhas e os comentários foram mantidos.",
+  "setup.save.secretGenerated": "O AUTH_SECRET estava vazio e foi gerado (o valor não é mostrado).",
+  "setup.save.checksTitle": "Checagem dos valores salvos:",
+  "setup.save.restartTitle": "Falta reiniciar o servidor",
+  "setup.save.restartBody":
+    "O arquivo já está pronto, mas o login só usa os valores novos depois de reiniciar: pare o servidor (Ctrl+C) e rode <code>npm run dev</code> de novo (<link>passo 6</link>).",
   "setup.env.defined": "✓ definida",
   "setup.env.notDefined": "não definida",
   "setup.env.where": "Onde achar:",

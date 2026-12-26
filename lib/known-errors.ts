@@ -29,6 +29,11 @@ export function matchApiError(e: Pick<ApiError, "status" | "raw" | "retryAfter" 
   return null;
 }
 
+// Why "Save to .env.local" on /setup was refused (message: envSaveError.<code>). The answer
+// carries only the code and, for a bad format, which field: never a value.
+export const ENV_SAVE_ERROR_CODES = ["env-save-unavailable", "env-save-origin", "env-save-format", "env-save-write"] as const;
+export type EnvSaveErrorCode = (typeof ENV_SAVE_ERROR_CODES)[number];
+
 // Auth.js error codes that reach the home page as ?error=...
 export function matchAuthError(code: string): KnownError | null {
   if (code === "Configuration" || code === "MissingSecret") return knownError("restart");
