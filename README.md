@@ -55,7 +55,9 @@ npm run setup:env   # creates .env.local (never overwrites) and generates AUTH_S
 npm run dev
 ```
 
-Open **http://127.0.0.1:3000/setup** (always `127.0.0.1`, never `localhost`) and follow the six steps: confirm Spotify Premium, create the Spotify app, register your e-mail, get a Last.fm key, fill `.env.local`, restart. Then `npm run doctor` checks the configuration without printing any value.
+Open **http://127.0.0.1:3000/setup** (always `127.0.0.1`, never `localhost`) and follow the six steps: confirm Spotify Premium, create the Spotify app, register your e-mail, get a Last.fm key, fill `.env.local`, restart. On the development server, step 5 can write `.env.local` for you: paste the three values and click **Save to .env.local** (it only accepts requests from `http://127.0.0.1:3000`, keeps your other lines, and you still restart the server afterwards). Then `npm run doctor` checks the configuration without printing any value.
+
+> **Last.fm key:** Last.fm now requires a Pro subscription to create new API keys (the creation page shows the notice). Keys created before December 2026 may keep working, and [last.fm/api/accounts](https://www.last.fm/api/accounts) lists the ones you already have. Check the current terms on the Last.fm website.
 
 For a smoother experience (no dev badge, faster pages) you can run a production build instead of `npm run dev`: `npm run build && npm start`. Stop the server before building again.
 
@@ -89,6 +91,7 @@ Tags are crowd-sourced, so some tracks will land in the wrong family or in **Oth
 - **No database and no accounts.** The session lives in an encrypted cookie; what the app reads from Spotify is cached in your browser (IndexedDB) and stays there. **Clear cache** erases it.
 - Track and artist names are sent to **Last.fm** (and artist names to **MusicBrainz**, only for the generic "funk" tag) to look up tags and countries, through the app's own server routes on your machine.
 - Your Spotify Client Secret, Last.fm key and `AUTH_SECRET` live in `.env.local`, which is never committed. Never paste them in issues or screenshots.
+- **Save to .env.local** on `/setup` exists only with `npm run dev` (never in a production build) and only answers requests whose `Origin` and `Host` are exactly `http://127.0.0.1:3000`. The values go from the page to the server on your machine, are written to `.env.local` (mode 0600 where the system supports it) and are never sent back, logged or kept in the browser.
 - The app asks Spotify only for the permissions it needs: read your playlists and liked songs, create or edit playlists, and read your account's e-mail (`user-read-email`).
 
 ## Troubleshooting
@@ -100,7 +103,9 @@ Tags are crowd-sourced, so some tracks will land in the wrong family or in **Oth
 | 429 / `QUOTA_EXCEEDED` | Wait: the app shows until when it's blocked. Retrying only extends the block. Prefer **Sync liked songs** over a full reanalysis. |
 | 403 mentioning Premium | The app owner's Premium has expired. |
 | Login loops back to the start | You opened `localhost`; use `http://127.0.0.1:3000`. |
-| Still "missing variable" after editing `.env.local` | Restart the server. On Windows, check that no old process holds port 3000 (`netstat -ano \| findstr :3000`). |
+| Last.fm answers error 33, "Pro Required" | The key requires a Last.fm Pro subscription. Use a key created earlier (see [last.fm/api/accounts](https://www.last.fm/api/accounts)) or check the terms on the Last.fm website. |
+| **Save to .env.local** says the request was refused | Open the page at exactly `http://127.0.0.1:3000/setup` (not `localhost` or a network address). In a production build (`npm start`) the button doesn't exist: edit the file by hand. |
+| Still "missing variable" after editing or saving `.env.local` | Restart the server. On Windows, check that no old process holds port 3000 (`netstat -ano \| findstr :3000`). |
 | Page without styles or errors on `_next/static` | You ran `npm run build` while the server was running. Stop it and start again. |
 
 The full list is on `/setup` (section "Common errors"), and error messages in the app link to it.

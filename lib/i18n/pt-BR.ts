@@ -103,6 +103,11 @@ export const pt = {
   "apiError.config-missing": "Configuração incompleta: falta {missing}. Veja /setup.",
   "apiError.spotify-blocked": "Spotify bloqueou o app até {time}. Nenhuma chamada é feita até lá.",
   "apiError.liked-not-cached": "Faixas curtidas não estão no cache deste navegador. Use a reanálise completa.",
+  "envSaveError.env-save-unavailable": "Gravar pela página só funciona no servidor de desenvolvimento (npm run dev). Monte o .env.local à mão.",
+  "envSaveError.env-save-origin": "Pedido recusado: abra esta página exatamente por {url} (não por localhost nem por outro endereço) e tente de novo.",
+  "envSaveError.env-save-format": "{field} não parece válido: são 32 caracteres hexadecimais (0-9 e a-f). Copie de novo, sem espaços.",
+  "envSaveError.env-save-write":
+    "Não foi possível gravar o .env.local. Confira se a pasta do projeto permite escrita e se o arquivo não está aberto em outro programa.",
   "knownError.redirect-uri.title": "Invalid redirect URI",
   "knownError.redirect-uri.symptom": "A página do Spotify mostra \"INVALID_CLIENT: Invalid redirect URI\" ao entrar.",
   "knownError.redirect-uri.fix":
@@ -124,6 +129,10 @@ export const pt = {
   "knownError.localhost.symptom": "O login volta para a tela inicial sem entrar, ou dá erro de redirect.",
   "knownError.localhost.fix":
     "Abra sempre http://127.0.0.1:3000. O Spotify não aceita localhost como redirect URI e o cookie de sessão fica preso ao endereço usado.",
+  "knownError.lastfm-pro.title": "Last.fm: Pro Required (erro 33)",
+  "knownError.lastfm-pro.symptom": "O Last.fm responde com o erro 33 (\"Pro Required\") ao criar a chave ou ao buscar tags.",
+  "knownError.lastfm-pro.fix":
+    "A chave ou a conta não tem acesso à API sem assinatura Pro. Use uma chave criada antes (last.fm/api/accounts lista as suas) ou confira as condições no site do Last.fm. Veja o passo 4 do /setup.",
   "knownError.restart.title": "Servidor não reiniciado",
   "knownError.restart.symptom":
     "Você preencheu o .env.local mas o app continua dizendo que falta variável, ou o login dá \"Configuration\".",
@@ -389,6 +398,8 @@ export const pt = {
     "Apps em Development Mode só funcionam se a conta <b>dona do app</b> (a que cria o app no passo 2) tiver Spotify Premium ativo. Quem só usa o app pode ter conta grátis, mas precisa estar cadastrado (passo 3).",
   "setup.dashboard.title": "Criar o app no Spotify Dashboard",
   "setup.dashboard.open": "Abra o <link>Spotify Developer Dashboard</link>, entre com a conta Premium e clique em <b>Create app</b>. Preencha:",
+  "setup.dashboard.existing":
+    "Já criou? <link>Veja o seu Client ID e Secret</link>: abra o app > Settings; o Secret aparece em <b>View client secret</b> e pode ser visto de novo.",
   "setup.dashboard.appName": "App name",
   "setup.dashboard.appDescription": "App description",
   "setup.dashboard.appDescriptionValue": "Separa minhas playlists por gênero. Uso pessoal, rodando no meu computador.",
@@ -400,6 +411,10 @@ export const pt = {
     "No Dashboard, abra seu app > <b>User Management</b> e adicione o nome e o e-mail da conta Spotify que vai usar o app (inclusive a sua). Sem isso, o login funciona mas toda chamada dá <b>403</b>. O limite em Development Mode é de <b>5 usuários</b>.",
   "setup.lastfm.title": "Chave do Last.fm",
   "setup.lastfm.open": "Os gêneros vêm das tags do Last.fm. Crie uma conta e abra <link>Create API account</link>:",
+  "setup.lastfm.existing": "Já criou? <link>Veja as suas chaves</link>: a página lista as chaves que você já criou.",
+  "setup.lastfm.proTitle": "Chaves novas podem exigir Last.fm Pro",
+  "setup.lastfm.proBody":
+    "O Last.fm passou a exigir uma assinatura Pro para criar chaves novas de API (a página de criação mostra o aviso). Chaves criadas antes de dezembro de 2026 podem continuar funcionando. As condições podem mudar: confira no site do Last.fm antes de assinar.",
   "setup.lastfm.appName": "Application name",
   "setup.lastfm.appDescription": "Application description",
   "setup.lastfm.appDescriptionValue": "Lê tags de artistas e faixas para classificar minhas playlists por gênero.",
@@ -408,6 +423,20 @@ export const pt = {
   "setup.env.title": "Montar o .env.local",
   "setup.env.intro":
     "Na pasta do projeto, rode <code>npm run setup:env</code> (copia o .env.example para .env.local sem sobrescrever e já gera o AUTH_SECRET) ou crie o arquivo com o modelo abaixo. Depois preencha:",
+  "setup.save.title": "Preencher pela página",
+  "setup.save.intro":
+    "Cole os três valores e o app grava o <code>.env.local</code> na pasta do projeto. Só funciona no servidor de desenvolvimento e só para pedidos feitos por <code>{url}</code>. O AUTH_URL fica fixo nesse endereço e o AUTH_SECRET é gerado se estiver vazio (um já existente é mantido).",
+  "setup.save.submit": "Salvar no .env.local",
+  "setup.save.saving": "Salvando…",
+  "setup.save.private": "Os valores vão só para o servidor na sua máquina: não voltam na resposta, não são registrados e somem desta página depois de salvar.",
+  "setup.save.manual": "Ou monte o arquivo à mão:",
+  "setup.save.created": "✓ .env.local criado a partir do .env.example.",
+  "setup.save.updated": "✓ .env.local atualizado. As outras linhas e os comentários foram mantidos.",
+  "setup.save.secretGenerated": "O AUTH_SECRET estava vazio e foi gerado (o valor não é mostrado).",
+  "setup.save.checksTitle": "Checagem dos valores salvos:",
+  "setup.save.restartTitle": "Falta reiniciar o servidor",
+  "setup.save.restartBody":
+    "O arquivo já está pronto, mas o login só usa os valores novos depois de reiniciar: pare o servidor (Ctrl+C) e rode <code>npm run dev</code> de novo (<link>passo 6</link>).",
   "setup.env.defined": "✓ definida",
   "setup.env.notDefined": "não definida",
   "setup.env.where": "Onde achar:",
@@ -473,6 +502,7 @@ export const pt = {
   "setup.hint.lastfm-key": "Chave inválida ou suspensa. Use a \"API key\" (não o \"Shared secret\").",
   "setup.hint.lastfm-limit": "Limite do Last.fm atingido. Tente em alguns minutos.",
   "setup.hint.lastfm-status": "O Last.fm respondeu {status}. Tente de novo mais tarde.",
+  "setup.hint.lastfm-pro": "O Last.fm respondeu \"Pro Required\" (erro 33): a chave exige assinatura Pro. Veja o passo 4.",
   "setup.hint.lastfm-network": "Sem conexão com o Last.fm. Verifique a internet.",
 
   // genre families whose display name changes per language (the id stays the key)

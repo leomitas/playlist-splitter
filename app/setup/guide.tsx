@@ -9,7 +9,7 @@ import { LOCAL_URL, REDIRECT_URI, REQUIRED_ENV, type EnvName } from "@/lib/env-c
 import { KNOWN_ERRORS } from "@/lib/known-errors";
 import { useI18n, useRevealText } from "../i18n";
 import { Preferences } from "../preferences";
-import { ConfigTester, CopyButton, CopyField, LocalhostWarning, ManualStep, SecretGenerator, StatusChip, type StepStatus } from "./setup-client";
+import { ConfigTester, CopyButton, CopyField, EnvSaver, LocalhostWarning, ManualStep, SecretGenerator, StatusChip, type StepStatus } from "./setup-client";
 import { VIDEOS } from "./videos";
 
 function Step({
@@ -100,6 +100,11 @@ export function SetupGuide({ present, devServer }: { present: Record<EnvName, bo
           <CopyField label={t("setup.dashboard.redirect")} value={REDIRECT_URI} />
         </div>
         <p>{rich("setup.dashboard.webApi")}</p>
+        <p className="text-xs text-areia">
+          {rich("setup.dashboard.existing", undefined, {
+            link: (c) => <ExternalLink href="https://developer.spotify.com/dashboard">{c}</ExternalLink>,
+          })}
+        </p>
         <LocalhostWarning />
         <VideoSlot video={VIDEOS.spotify} />
       </Step>
@@ -124,10 +129,26 @@ export function SetupGuide({ present, devServer }: { present: Record<EnvName, bo
           <CopyField label={t("setup.lastfm.appDescription")} value={t("setup.lastfm.appDescriptionValue")} />
         </div>
         <p className="text-areia">{rich("setup.lastfm.after", undefined, strong)}</p>
+        <p className="text-xs text-areia">
+          {rich("setup.lastfm.existing", undefined, {
+            link: (c) => <ExternalLink href="https://www.last.fm/api/accounts">{c}</ExternalLink>,
+          })}
+        </p>
+        <div role="note" className="rounded-lg border border-alerta/60 bg-alerta/10 p-3">
+          <p className="font-bold text-alerta">{t("setup.lastfm.proTitle")}</p>
+          <p className="text-areia">{t("setup.lastfm.proBody")}</p>
+        </div>
         <VideoSlot video={VIDEOS.lastfm} />
       </Step>
 
       <Step n="5" id="env" title={t("setup.env.title")} status={<StatusChip status={envStatus} />}>
+        {/* writing the file from the page exists only on the development server */}
+        {devServer && (
+          <>
+            <EnvSaver />
+            <p className="font-bold text-papel">{t("setup.save.manual")}</p>
+          </>
+        )}
         <p>{rich("setup.env.intro")}</p>
         <dl className="flex flex-col gap-3">
           {REQUIRED_ENV.map((name) => (

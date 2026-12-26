@@ -4,6 +4,7 @@
 // The labels and hints shown to the user live in the dictionaries (setup.check.*, setup.hint.*).
 
 import { envPresence, LOCAL_URL, REQUIRED_ENV, type EnvName } from "@/lib/env-check";
+import { LASTFM_PRO_REQUIRED } from "@/lib/known-errors";
 
 export type CheckHint =
   | "missing-env"
@@ -15,6 +16,7 @@ export type CheckHint =
   | "spotify-network"
   | "lastfm-key"
   | "lastfm-limit"
+  | "lastfm-pro"
   | "lastfm-status"
   | "lastfm-network";
 
@@ -56,6 +58,7 @@ async function checkLastfm(env: Env, fetchFn: Fetch): Promise<Check> {
     // 10 = invalid API key, 26 = suspended key
     if (body?.error === 10 || body?.error === 26) return { id, ok: false, hint: "lastfm-key" };
     if (body?.error === 29) return { id, ok: false, hint: "lastfm-limit" };
+    if (body?.error === LASTFM_PRO_REQUIRED) return { id, ok: false, hint: "lastfm-pro" };
     return { id, ok: false, hint: "lastfm-status", status: res.status };
   } catch {
     return { id, ok: false, hint: "lastfm-network" };

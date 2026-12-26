@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import type { Check } from "@/lib/config-test";
-import { LOCAL_URL } from "@/lib/env-check";
+import { ENV_FORM_FIELDS, LOCAL_URL, type EnvFormField } from "@/lib/env-check";
+import type { EnvSaveErrorCode } from "@/lib/known-errors";
 import { useI18n, type I18n } from "../i18n";
-import { testConfiguration } from "./actions";
+import { saveEnvLocal, testConfiguration } from "./actions";
 
 export type StepStatus = "pendente" | "ok" | "atenção";
 
@@ -209,21 +210,144 @@ export function ConfigTester() {
       </div>
       {unavailable && <p className="text-sm text-areia">{t("setup.tester.unavailable")}</p>}
       {failed && <p className="text-sm text-erro">{t("setup.tester.failed")}</p>}
-      {result && (
-        <ul className="flex flex-col gap-1.5 rounded-lg border border-fio bg-cafe p-3 text-sm" aria-live="polite">
-          {result.map((c) => {
-            const { label, hint } = checkText(i18n, c);
-            return (
-              <li key={c.id} className="flex flex-col">
-                <span className={c.ok ? "text-ok" : "text-erro"}>
-                  {c.ok ? "✓" : "✗"} {t(c.ok ? "setup.tester.ok" : "setup.tester.fail", { label })}
-                </span>
-                {hint && <span className="pl-4 text-xs text-areia">{hint}</span>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {result && <CheckList checks={result} />}
+    </div>
+  );
+}
+
+function CheckList({ checks }: { checks: Check[] }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  return (
+    <ul className="flex flex-col gap-1.5 rounded-lg border border-fio bg-cafe p-3 text-sm" aria-live="polite">
+      {checks.map((c) => {
+        const { label, hint } = checkText(i18n, c);
+        return (
+          <li key={c.id} className="flex flex-col">
+            <span className={c.ok ? "text-ok" : "text-erro"}>
+              {c.ok ? "✓" : "✗"} {t(c.ok ? "setup.tester.ok" : "setup.tester.fail", { label })}
+            </span>
+            {hint && <span className="pl-4 text-xs text-areia">{hint}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const EMPTY_FORM: Record<EnvFormField, string> = { AUTH_SPOTIFY_ID: "", AUTH_SPOTIFY_SECRET: "", LASTFM_API_KEY: "" };
+
+type SaveOutcome =
+  | { kind: "saved"; created: boolean; secretGenerated: boolean; checks: Check[] }
+  | { kind: "refused"; code: EnvSaveErrorCode; field?: EnvFormField }
+  | { kind: "failed" };
+
+// "Save to .env.local" (development server only; the guide doesn't render it in production).
+// The values live only in this component's state: password fields, no autocomplete, no
+// localStorage, no URL (the inputs have no name and the form never submits natively), cleared
+// after a successful save.
+export function EnvSaver() {
+  const { t, rich } = useI18n();
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [outcome, setOutcome] = useState<SaveOutcome | null>(null);
+  const [pending, startTransition] = useTransition();
+  const code = { code: (c: string) => <code className="text-papel">{c}</code> };
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-fio bg-cafe/50 p-3">
+      <p className="font-bold text-papel">{t("setup.save.title")}</p>
+      <p className="text-areia">{rich("setup.save.intro", { url: LOCAL_URL }, code)}</p>
+      <form
+        method="post"
+        autoComplete="off"
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const values = form;
+          startTransition(async () => {
+            try {
+              const r = await saveEnvLocal(values);
+              if (r.ok) {
+                setForm(EMPTY_FORM);
+                setOutcome({ kind: "saved", created: r.created, secretGenerated: r.secretGenerated, checks: r.checks });
+              } else {
+                setOutcome({ kind: "refused", code: r.code, field: r.field });
+              }
+            } catch {
+              setOutcome({ kind: "failed" });
+            }
+          });
+        }}
+      >
+        {ENV_FORM_FIELDS.map((field) => (
+          <label key={field} className="flex flex-col gap-1">
+            <code className="text-xs font-bold">{field}</code>
+            <input
+              type="password"
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={256}
+              data-1p-ignore
+              data-lpignore="true"
+              className="rounded-md border border-fio bg-cafe px-3 py-2 font-mono text-sm"
+              value={form[field]}
+              aria-invalid={outcome?.kind === "refused" && outcome.field === field}
+              aria-describedby={`env-save-${field}-where`}
+              onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))}
+            />
+            <span id={`env-save-${field}-where`} className="text-xs text-areia">
+              {t(`setup.env.${field}.where`, { url: LOCAL_URL })}
+            </span>
+          </label>
+        ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            className="rounded-full bg-papel px-5 py-2 font-bold text-cafe transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={pending}
+          >
+            {pending ? t("setup.save.saving") : t("setup.save.submit")}
+          </button>
+          <span className="text-xs text-areia">{t("setup.save.private")}</span>
+        </div>
+      </form>
+
+      <div aria-live="polite" className="flex flex-col gap-2 text-sm">
+        {outcome?.kind === "failed" && <p className="text-erro">{t("setup.tester.failed")}</p>}
+        {outcome?.kind === "refused" && (
+          <p role="alert" className="text-erro">
+            {t(`envSaveError.${outcome.code}`, { url: LOCAL_URL, field: outcome.field ?? "" })}
+          </p>
+        )}
+        {outcome?.kind === "saved" && (
+          <>
+            <p className="text-ok">{t(outcome.created ? "setup.save.created" : "setup.save.updated")}</p>
+            {outcome.secretGenerated && <p className="text-areia">{t("setup.save.secretGenerated")}</p>}
+            {outcome.checks.length > 0 && (
+              <>
+                <p className="text-areia">{t("setup.save.checksTitle")}</p>
+                <CheckList checks={outcome.checks} />
+              </>
+            )}
+            <div role="status" className="rounded-lg border border-alerta/60 bg-alerta/10 p-3">
+              <p className="font-bold text-alerta">{t("setup.save.restartTitle")}</p>
+              <p className="text-areia">
+                {rich("setup.save.restartBody", undefined, {
+                  ...code,
+                  link: (c) => (
+                    <a className="text-papel underline underline-offset-2" href="#restart">
+                      {c}
+                    </a>
+                  ),
+                })}
+              </p>
+              <p className="text-areia">{rich("setup.restart.windows", undefined, code)}</p>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

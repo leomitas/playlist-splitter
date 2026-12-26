@@ -10,7 +10,7 @@ npm run setup:env   # .env.local from .env.example, with AUTH_SECRET generated
 npm run dev         # http://127.0.0.1:3000 (never localhost)
 ```
 
-Follow `http://127.0.0.1:3000/setup` to create your own Spotify app and Last.fm key. `npm run doctor` checks the configuration.
+Follow `http://127.0.0.1:3000/setup` to create your own Spotify app and Last.fm key; on the dev server, step 5 can write `.env.local` for you (or edit it by hand). `npm run doctor` checks the configuration.
 
 Before opening a PR:
 

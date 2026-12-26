@@ -101,6 +101,11 @@ export const en: Dict = {
   "apiError.config-missing": "Incomplete setup: missing {missing}. See /setup.",
   "apiError.spotify-blocked": "Spotify blocked the app until {time}. No call is made until then.",
   "apiError.liked-not-cached": "Liked songs aren't cached in this browser. Use the full reanalysis.",
+  "envSaveError.env-save-unavailable": "Saving from the page only works on the development server (npm run dev). Build .env.local by hand.",
+  "envSaveError.env-save-origin": "Request refused: open this page at exactly {url} (not localhost or another address) and try again.",
+  "envSaveError.env-save-format": "{field} doesn't look valid: it is 32 hexadecimal characters (0-9 and a-f). Copy it again, without spaces.",
+  "envSaveError.env-save-write":
+    "Could not write .env.local. Check that the project folder is writable and that the file isn't open in another program.",
   "knownError.redirect-uri.title": "Invalid redirect URI",
   "knownError.redirect-uri.symptom": "The Spotify page shows \"INVALID_CLIENT: Invalid redirect URI\" when logging in.",
   "knownError.redirect-uri.fix":
@@ -122,6 +127,10 @@ export const en: Dict = {
   "knownError.localhost.symptom": "Logging in goes back to the start screen without signing in, or gives a redirect error.",
   "knownError.localhost.fix":
     "Always open http://127.0.0.1:3000. Spotify doesn't accept localhost as a redirect URI and the session cookie is tied to the address used.",
+  "knownError.lastfm-pro.title": "Last.fm: Pro Required (error 33)",
+  "knownError.lastfm-pro.symptom": "Last.fm answers with error 33 (\"Pro Required\") when you create the key or look up tags.",
+  "knownError.lastfm-pro.fix":
+    "The key or account has no API access without a Pro subscription. Use a key created earlier (last.fm/api/accounts lists yours) or check the terms on the Last.fm website. See step 4 of /setup.",
   "knownError.restart.title": "Server not restarted",
   "knownError.restart.symptom":
     "You filled in .env.local but the app still says a variable is missing, or login fails with \"Configuration\".",
@@ -387,6 +396,8 @@ export const en: Dict = {
     "Development Mode apps only work if the <b>app owner's</b> account (the one that creates the app in step 2) has an active Spotify Premium. People who only use the app can have free accounts, but must be registered (step 3).",
   "setup.dashboard.title": "Create the app in the Spotify Dashboard",
   "setup.dashboard.open": "Open the <link>Spotify Developer Dashboard</link>, log in with the Premium account and click <b>Create app</b>. Fill in:",
+  "setup.dashboard.existing":
+    "Already created it? <link>See your Client ID and Secret</link>: open the app > Settings; the Secret is under <b>View client secret</b> and can be viewed again.",
   "setup.dashboard.appName": "App name",
   "setup.dashboard.appDescription": "App description",
   "setup.dashboard.appDescriptionValue": "Splits my playlists by genre. Personal use, running on my computer.",
@@ -398,6 +409,10 @@ export const en: Dict = {
     "In the Dashboard, open your app > <b>User Management</b> and add the name and email of the Spotify account that will use the app (yours included). Without it, login works but every call returns <b>403</b>. The Development Mode limit is <b>5 users</b>.",
   "setup.lastfm.title": "Last.fm key",
   "setup.lastfm.open": "Genres come from Last.fm tags. Create an account and open <link>Create API account</link>:",
+  "setup.lastfm.existing": "Already created one? <link>See your keys</link>: the page lists the keys you have already created.",
+  "setup.lastfm.proTitle": "New keys may require Last.fm Pro",
+  "setup.lastfm.proBody":
+    "Last.fm now requires a Pro subscription to create new API keys (the creation page shows the notice). Keys created before December 2026 may keep working. Terms may change: check the Last.fm website before subscribing.",
   "setup.lastfm.appName": "Application name",
   "setup.lastfm.appDescription": "Application description",
   "setup.lastfm.appDescriptionValue": "Reads artist and track tags to sort my playlists by genre.",
@@ -406,6 +421,20 @@ export const en: Dict = {
   "setup.env.title": "Set up .env.local",
   "setup.env.intro":
     "In the project folder, run <code>npm run setup:env</code> (copies .env.example to .env.local without overwriting and already generates AUTH_SECRET) or create the file from the template below. Then fill in:",
+  "setup.save.title": "Fill it in from this page",
+  "setup.save.intro":
+    "Paste the three values and the app writes <code>.env.local</code> in the project folder. It only works on the development server and only for requests made from <code>{url}</code>. AUTH_URL is set to that address and AUTH_SECRET is generated when empty (an existing one is kept).",
+  "setup.save.submit": "Save to .env.local",
+  "setup.save.saving": "Saving…",
+  "setup.save.private": "The values only go to the server on your machine: they are not sent back, not logged, and cleared from this page after saving.",
+  "setup.save.manual": "Or build the file by hand:",
+  "setup.save.created": "✓ .env.local created from .env.example.",
+  "setup.save.updated": "✓ .env.local updated. The other lines and comments were kept.",
+  "setup.save.secretGenerated": "AUTH_SECRET was empty and has been generated (the value is not shown).",
+  "setup.save.checksTitle": "Check of the saved values:",
+  "setup.save.restartTitle": "Restart the server",
+  "setup.save.restartBody":
+    "The file is ready, but login only uses the new values after a restart: stop the server (Ctrl+C) and run <code>npm run dev</code> again (<link>step 6</link>).",
   "setup.env.defined": "✓ set",
   "setup.env.notDefined": "not set",
   "setup.env.where": "Where to find it:",
@@ -469,6 +498,7 @@ export const en: Dict = {
   "setup.hint.lastfm-key": "Invalid or suspended key. Use the \"API key\" (not the \"Shared secret\").",
   "setup.hint.lastfm-limit": "Last.fm limit reached. Try again in a few minutes.",
   "setup.hint.lastfm-status": "Last.fm answered {status}. Try again later.",
+  "setup.hint.lastfm-pro": "Last.fm answered \"Pro Required\" (error 33): the key requires a Pro subscription. See step 4.",
   "setup.hint.lastfm-network": "No connection to Last.fm. Check your internet.",
 
   // genre families whose display name changes per language (the id stays the key)

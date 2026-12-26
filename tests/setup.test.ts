@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { runConfigTest } from "@/lib/config-test";
 import { missingEnv } from "@/lib/env-check";
-import { matchApiError, matchAuthError } from "@/lib/known-errors";
+import { matchApiError, matchAuthError, setupHref } from "@/lib/known-errors";
 import { proxy } from "@/proxy";
 
 // fake values: they must never show up in what the test returns
@@ -98,6 +98,19 @@ describe("known errors", () => {
       "user-not-registered",
     );
     expect(matchApiError({ status: 403, raw: "Active premium subscription required for the owner of the app." })?.id).toBe("premium");
+  });
+
+  it("maps Last.fm error 33 (Pro Required) to its fix, whatever the HTTP status", () => {
+    const raw = '{"error":33,"message":"Pro Required"}';
+    expect(matchApiError({ status: 403, raw })?.id).toBe("lastfm-pro");
+    expect(matchApiError({ status: 200, raw: '{"error": 33}' })?.id).toBe("lastfm-pro");
+    expect(matchApiError({ status: 200, raw: '{"error":330}' })).toBeNull();
+    expect(setupHref(matchApiError({ status: 403, raw })!)).toBe("/setup#erro-lastfm-pro");
+  });
+
+  it("Last.fm error 33 fails the config test with the Pro hint", async () => {
+    const checks = await runConfigTest(ENV, fakeFetch(200, { error: 33, message: "Pro Required" }));
+    expect(checks.find((c) => c.id === "lastfm")).toEqual({ id: "lastfm", ok: false, hint: "lastfm-pro" });
   });
 
   it("maps Auth.js error codes", () => {
