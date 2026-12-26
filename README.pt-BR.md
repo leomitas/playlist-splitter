@@ -31,7 +31,7 @@ Rode de novo sempre que a sua biblioteca mudar: as playlists que o app criou sã
 - **Bloqueio tratado:** quando o Spotify bloqueia o app (429 com Retry-After longo), ele para de chamar, mostra até quando e lembra disso ao recarregar.
 - **Análise em segundo plano** com pausar/retomar, progresso por playlist e novas tentativas.
 - **Interface em português (Brasil) e em inglês**, com tema claro, escuro ou do sistema.
-- **Guia de configuração no app** em `/setup`, além de `npm run setup:env` e `npm run doctor`.
+- **Guia de configuração no app** em `/setup`, além de `npm run setup:env` e `npm run doctor`. No servidor de desenvolvimento, **Salvar no .env.local** grava o arquivo pela página (só pedidos locais; os valores nunca voltam na resposta nem são registrados), e os links **Já criou?** abrem o Spotify Dashboard e as suas contas de API do Last.fm para achar as credenciais que você já tem.
 
 ## Limites do Spotify (leia primeiro)
 
