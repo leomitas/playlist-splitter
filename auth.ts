@@ -1,5 +1,6 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Spotify from "next-auth/providers/spotify";
+import { refreshAccessToken } from "@/lib/token-refresh";
 
 const SCOPES = [
   "user-read-email",
@@ -54,40 +55,11 @@ export const authConfig: NextAuthConfig = {
         return token;
       }
 
-      if (!token.refresh_token) {
-        return { ...token, error: "RefreshTokenError" };
-      }
-
-      try {
-        const basic = Buffer.from(
-          `${process.env.AUTH_SPOTIFY_ID}:${process.env.AUTH_SPOTIFY_SECRET}`,
-        ).toString("base64");
-        const res = await fetch("https://accounts.spotify.com/api/token", {
-          method: "POST",
-          headers: {
-            Authorization: `Basic ${basic}`,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams({
-            grant_type: "refresh_token",
-            refresh_token: token.refresh_token,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw data;
-
-        return {
-          ...token,
-          access_token: data.access_token,
-          expires_at: Math.floor(Date.now() / 1000) + data.expires_in,
-          // Spotify may omit refresh_token on refresh; keep the old one
-          refresh_token: data.refresh_token ?? token.refresh_token,
-          error: undefined,
-        };
-      } catch (err) {
-        console.error("[auth] Spotify token refresh failed:", err);
-        return { ...token, error: "RefreshTokenError" };
-      }
+      // logs only an error code on failure (lib/token-refresh.ts)
+      return refreshAccessToken(token, {
+        clientId: process.env.AUTH_SPOTIFY_ID,
+        clientSecret: process.env.AUTH_SPOTIFY_SECRET,
+      });
     },
     async session({ session, token }) {
       session.accessToken = token.access_token;

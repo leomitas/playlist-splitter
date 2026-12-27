@@ -31,6 +31,7 @@ No Windows, parar o dev server pode deixar um processo `next` ocupando a porta 3
 
 ```
 auth.ts                      config do Auth.js: provider, scopes, refresh de token
+lib/token-refresh.ts         refresh do token do Spotify (fetch injetável; no erro loga só o código, nunca o corpo)
 proxy.ts                     (middleware do Next 16) variável faltando -> /setup
 app/api/auth/[...nextauth]/  rota do Auth.js (GET/POST) sobre @auth/core
 app/api/lastfm/route.ts      proxy das tags do Last.fm (Route Handler para ter concorrência)
@@ -38,7 +39,10 @@ app/api/musicbrainz/route.ts país do artista no MusicBrainz (sessão, User-Agen
 app/country-lookup.ts        fila em segundo plano das consultas de país (pausável, cache IndexedDB)
 app/actions.ts               server actions: uma requisição ao Spotify cada
 app/page.tsx                 login / app
+app/welcome.tsx              telas sem login (o que o app faz, entrar, erro do Auth.js com o erro conhecido)
 app/spotify-app.tsx          tela principal: playlists, análise, prévia, faixa de bloqueio
+app/playlist-picker.tsx      lista de playlists (linhas memoizadas, seleção por arraste com rolagem)
+app/analysis-panel.tsx       progresso da análise por playlist e das consultas de país (MusicBrainz)
 app/analysis-queue.ts        análise em segundo plano, "Sincronizar curtidas", reanálise completa
 app/spotify-data.ts          leitores com cache (lista da sessão, faixas por snapshot, playlists criadas)
 app/genre-targets.ts         gênero -> id da playlist por conta (IndexedDB "state", sobrevive ao "Limpar cache")
@@ -59,6 +63,12 @@ lib/existing-playlists.ts    grupo -> playlist já criada pelo app (id salvo; se
 lib/dedupe.ts                duplicatas por ID e por artista + título idênticos
 lib/preview-state.ts         reducer da prévia (movimentos manuais, sync com o consenso)
 lib/request-queue.ts         fila, retries e bloqueio por cota (lib/quota-block.ts)
+lib/spotify.ts               acesso ao Spotify no servidor: uma requisição por chamada, sem retry (aceita track/item)
+lib/lastfm-client.ts         consultas ao Last.fm no navegador: fila (3 por vez, backoff) + cache persistente
+lib/idb.ts                   chave-valor no IndexedDB: stores "cache" (apagado pelo "Limpar cache") e "state"
+lib/incremental-sync.ts      leitura incremental das curtidas (para na primeira faixa já conhecida)
+lib/playlist-plan.ts         nome/descrição das playlists a criar e quais playlists foram criadas pelo app
+lib/config-test.ts           "Testar configuração": presença das variáveis, client credentials do Spotify, chave do Last.fm
 lib/known-errors.ts          mapa de erros comuns (usado no /setup e nas mensagens) e códigos do "Salvar no .env.local"
 lib/env-save.ts              "Salvar no .env.local": Origin/Host, formato, gravação atômica (caminho por parâmetro)
 scripts/                     setup-env.mjs, doctor.mjs, env-file.mjs (parseEnv/setVar, também usados por lib/env-save.ts)
@@ -69,7 +79,7 @@ scripts/                     setup-env.mjs, doctor.mjs, env-file.mjs (parseEnv/s
 ### Autenticação
 
 - **Sessão:** JWT, sem banco. O JWT guarda `access_token`, `refresh_token` e `expires_at`; a sessão expõe `accessToken` e `error`.
-- **Refresh:** automático no callback `jwt`, com margem de 60s. Se falhar, `session.error = "RefreshTokenError"` e a UI pede login de novo.
+- **Refresh:** automático no callback `jwt`, com margem de 60s. Se falhar, `session.error = "RefreshTokenError"` e a UI pede login de novo. O log da falha tem só o código (`invalid_grant (HTTP 400)`, `HTTP 502`, `network`), nunca o corpo da resposta nem tokens.
 - **Scopes:** `user-read-email playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read`.
 - **`route.ts` não usa `handlers` do next-auth.** O `NextRequest` reescreve `127.0.0.1` para `localhost`, o que quebraria a redirect URI; a rota monta um `Request` comum sobre `AUTH_URL` e chama o `Auth` do `@auth/core`. Não troque de volta para `handlers`. Não crie rota de callback customizada.
 - Pelo mesmo motivo, o redirect do `proxy.ts` usa o cabeçalho `Host`, não `req.nextUrl`.
@@ -114,7 +124,7 @@ scripts/                     setup-env.mjs, doctor.mjs, env-file.mjs (parseEnv/s
 
 ## Status
 
-- **Pronto:** login; análise de playlists e curtidas em segundo plano com cache; classificação por gênero (Last.fm + consenso por artista); prévia com revisão rápida e export JSON; criação/atualização de playlists com progresso; bloqueio por cota; sincronização incremental das curtidas; `/setup`, `setup:env`, `doctor`; estrutura open source (README en/pt-BR, CONTRIBUTING, CoC, SECURITY, templates, CI, Dependabot).
+- **Pronto:** login; análise de playlists e curtidas em segundo plano com cache; classificação por gênero (Last.fm + consenso por artista); prévia com revisão rápida e export JSON; criação/atualização de playlists com progresso; bloqueio por cota; sincronização incremental das curtidas; `/setup` (com "Salvar no .env.local" só em dev, links "já criou?" e aviso do Last.fm Pro), `setup:env`, `doctor`; estrutura open source (README en/pt-BR, CONTRIBUTING, CoC, SECURITY, templates, CI, Dependabot).
 - **Falta / próximos:** colocar o GIF no README (`docs/media/demo.gif`; o vídeo do README já tem link) e os vídeos do `/setup` (placeholders em `app/setup/videos.ts`); reformatar o código com Prettier num commit único e ligar `format:check` no CI; detectar descurtidas sem reanálise completa; importar o arquivo de dados do Spotify (ver `docs/good-first-issues.md`).
 - **Testado à mão com a API real:** criação e atualização de playlists; sincronização de curtidas.
 - **Sem teste com a API real:** bloqueio por 429 real, "Testar configuração" contra Spotify/Last.fm, consultas reais ao MusicBrainz, latência de clique no navegador, "Salvar no .env.local" com o servidor rodando (recarregamento do env, cabeçalhos reais da server action, rename no Windows com o arquivo aberto).

@@ -31,7 +31,7 @@ Run it again whenever your library changes: playlists the app made are recognize
 - **Blocks handled:** when Spotify blocks the app (429 with a long Retry-After), it stops calling, shows until when, and remembers it across reloads.
 - **Background analysis** with pause/resume, per-playlist progress and retries.
 - **English and Portuguese (Brazil)** interface, light, dark or system theme.
-- **In-app setup guide** at `/setup`, plus `npm run setup:env` and `npm run doctor`.
+- **In-app setup guide** at `/setup`, plus `npm run setup:env` and `npm run doctor`. On the development server, **Save to .env.local** writes the file from the page (local requests only; values are never sent back or logged), and **Already created it?** links open the Spotify Dashboard and your Last.fm API accounts to find the credentials you already have.
 
 ## Spotify limits (read this first)
 
